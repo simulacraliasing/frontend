@@ -1,3 +1,4 @@
+import AuthentikLogin from "./AuthentikLogin";
 import { ArrowBackIos } from "@mui/icons-material";
 import { LoadingButton } from "@mui/lab";
 import { Box, Button, Typography } from "@mui/material";
@@ -514,6 +515,7 @@ const SignIn = ({ oauthConsent }: SignInProps) => {
     <Box>
       <PageTitle title={isOAuthFlow ? t("oauth.authorize") : t("login.signIn")} />
       <EmailLogin oauthConsent={oauthConsent} />
+      {!isOAuthFlow && <AuthentikLogin />}
     </Box>
   );
 };
