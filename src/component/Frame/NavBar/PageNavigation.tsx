@@ -59,6 +59,7 @@ export interface NavigationItem {
 
 let NavigationItems: NavigationItem[];
 NavigationItems = [
+  { label: "团队资料", icon: [Folder, FolderOutlined], path: "/team" },
   {
     label: "navbar.myShare",
     icon: [ShareAndroid, ShareOutlined],

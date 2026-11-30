@@ -235,6 +235,10 @@ export const router = createBrowserRouter([
             },
           },
           {
+            path: "/team",
+            lazy: async () => ({Component: (await import("../component/Pages/TeamFiles")).default}),
+          },
+          {
             path: "/shares",
             async lazy() {
               let { ShareList } = await import("../component/Pages/Pages");
