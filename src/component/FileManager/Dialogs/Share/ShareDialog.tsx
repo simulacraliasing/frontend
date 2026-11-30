@@ -1,3 +1,5 @@
+import FolderAccess from "./FolderAccess";
+import { FileType } from "../../../../api/explorer";
 import { Box, Checkbox, Collapse, DialogContent, IconButton, Stack, Tooltip, useTheme } from "@mui/material";
 import dayjs from "dayjs";
 import { TFunction } from "i18next";
@@ -177,6 +179,7 @@ const ShareDialog = () => {
         }
       >
         <DialogContent sx={{ pb: 0 }}>
+          {target?.type === FileType.folder && <FolderAccess key={target.id} id={target.id} />}
           <AutoHeight>
             <SwitchTransition>
               <CSSTransition

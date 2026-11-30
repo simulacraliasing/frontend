@@ -236,7 +236,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "/team",
-            lazy: async () => ({Component: (await import("../component/Pages/TeamFiles")).default}),
+            element: <Navigate replace to="/home?path=cloudreve%3A%2F%2Fshared_with_me" />,
           },
           {
             path: "/shares",
