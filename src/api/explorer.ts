@@ -278,6 +278,7 @@ export const NavigatorCapability = {
   info: 19,
   version_control: 20,
   enter_folder: 23,
+  move_within_share: 25,
 };
 
 export interface PinFileService {

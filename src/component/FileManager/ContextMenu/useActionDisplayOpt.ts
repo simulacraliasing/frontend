@@ -117,9 +117,9 @@ export const getActionOpt = (
     }
 
     const parentCap = new Boolset(parent.capability);
-    display.showCreateFolder = parentCap.enabled(NavigatorCapability.create_file) && parent.owned;
+    display.showCreateFolder = parentCap.enabled(NavigatorCapability.create_file);
     display.showCreateFile = display.showCreateFolder && fmIndex == FileManagerIndex.main;
-    display.showUpload = display.showCreateFile;
+    display.showUpload = parentCap.enabled(NavigatorCapability.upload_file) && fmIndex == FileManagerIndex.main;
     if (display.showCreateFile) {
       const allViewers = Object.entries(ViewersByID);
       for (let i = 0; i < allViewers.length; i++) {
@@ -140,7 +140,10 @@ export const getActionOpt = (
   const parentUrl = new CrUri(targets?.[0]?.path ?? defaultPath);
   targets.forEach((target) => {
     let readable = true;
-    let updatable = target.owned && parentUrl.fs() != Filesystem.share;
+    const uri = new CrUri(target.path);
+    const updatable = uri.fs() == Filesystem.share
+      ? uri.elements().length > 0 && new Boolset(target.capability).enabled(NavigatorCapability.upload_file)
+      : target.owned;
 
     if (display.allReadable && !readable) {
       display.allReadable = false;
@@ -210,7 +213,7 @@ export const getActionOpt = (
     display.allUpdatable &&
     display.orCapability &&
     display.orCapability.enabled(NavigatorCapability.rename_file);
-  display.showCopy = display.hasUpdatable && !!display.orCapability;
+  display.showCopy = parentUrl.fs() != Filesystem.share && display.hasUpdatable && !!display.orCapability;
   display.showShare =
     targets.length == 1 &&
     !!currentUser &&
@@ -221,7 +224,9 @@ export const getActionOpt = (
     display.orCapability.enabled(NavigatorCapability.share) &&
     (!targets[0].metadata ||
       (!targets[0].metadata[Metadata.share_redirect] && !targets[0].metadata[Metadata.restore_uri]));
-  display.showMove = display.hasUpdatable && !!display.orCapability;
+  display.showMove = parentUrl.fs() == Filesystem.share
+    ? display.allUpdatable && display.andCapability?.enabled(NavigatorCapability.move_within_share)
+    : display.hasUpdatable && !!display.orCapability;
   display.showTags =
     display.hasUpdatable && display.orCapability && display.orCapability.enabled(NavigatorCapability.update_metadata);
   display.showChangeFolderColor =
@@ -275,7 +280,7 @@ export const getActionOpt = (
     display.showOpenWith = () =>
       !!(display.showOpen && viewerSetting && viewerSetting[firstFileSuffix ?? ""]?.length < 1);
   }
-  display.showOrganize = display.showPin || display.showMove || display.showChangeFolderColor || display.showChangeIcon;
+  display.showOrganize = display.showPin || display.showChangeFolderColor || display.showChangeIcon;
   display.showGoToSharedLink =
     targets.length == 1 && display.hasFile && targets[0].metadata && !!targets[0].metadata[Metadata.share_redirect];
   display.showInfo = targets.length == 1 && display.orCapability && canShowInfo(display.orCapability);

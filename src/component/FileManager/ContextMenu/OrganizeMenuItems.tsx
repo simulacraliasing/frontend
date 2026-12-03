@@ -5,9 +5,8 @@ import { CascadingContext, CascadingMenuItem } from "./CascadingMenu.tsx";
 import { useTranslation } from "react-i18next";
 import { useAppDispatch } from "../../../redux/hooks.ts";
 import { closeContextMenu } from "../../../redux/fileManagerSlice.ts";
-import { applyIconColor, dialogBasedMoveCopy } from "../../../redux/thunks/file.ts";
+import { applyIconColor } from "../../../redux/thunks/file.ts";
 import { ListItemIcon, ListItemText } from "@mui/material";
-import FolderArrowRightOutlined from "../../Icons/FolderArrowRightOutlined.tsx";
 import { setChangeIconDialog, setPinFileDialog } from "../../../redux/globalStateSlice.ts";
 import { getFileLinkedUri } from "../../../util";
 import PinOutlined from "../../Icons/PinOutlined.tsx";
@@ -39,17 +38,9 @@ const OrganizeMenuItems = ({ displayOpt, targets }: SubMenuItemsProps) => {
     [dispatch, targets],
   );
   const showDivider =
-    (displayOpt.showMove || displayOpt.showPin || displayOpt.showChangeIcon) && displayOpt.showChangeFolderColor;
+    (displayOpt.showPin || displayOpt.showChangeIcon) && displayOpt.showChangeFolderColor;
   return (
     <>
-      {displayOpt.showMove && (
-        <CascadingMenuItem onClick={onClick(() => dispatch(dialogBasedMoveCopy(0, targets, false)))}>
-          <ListItemIcon>
-            <FolderArrowRightOutlined fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>{t("application:fileManager.move")}</ListItemText>
-        </CascadingMenuItem>
-      )}
       {displayOpt.showPin && (
         <CascadingMenuItem
           onClick={onClick(() =>

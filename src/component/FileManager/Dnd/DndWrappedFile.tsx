@@ -10,6 +10,7 @@ import { getFileLinkedUri, mergeRefs } from "../../../util";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import CrUri, { Filesystem } from "../../../util/uri.ts";
+import { canCopyMoveTo } from "../../../util/permission.ts";
 import { FileBlockProps } from "../Explorer/Explorer.tsx";
 import { FileManagerIndex } from "../FileManager.tsx";
 import { FmIndexContext } from "../FmIndexContext.tsx";
@@ -66,7 +67,7 @@ export const useFileDrag = ({ file, includeSelected, dropUri }: UseFileDragProps
       }
 
       const crUri = new CrUri(file.path);
-      return file.owned && crUri.fs() != Filesystem.share;
+      return crUri.fs() == Filesystem.share ? canCopyMoveTo([file], file.path, false) : file.owned;
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -80,7 +81,7 @@ export const useFileDrag = ({ file, includeSelected, dropUri }: UseFileDragProps
       isOver: monitor.isOver(),
       canDrop: monitor.canDrop(),
     }),
-    canDrop: (item, _monitor) => {
+    canDrop: (item: DragItem, _monitor) => {
       const dropExist = !!dropUri || (!!file && file.type == FileType.folder);
       if (!dropExist || fmIndex == FileManagerIndex.selector) {
         return false;
@@ -90,6 +91,10 @@ export const useFileDrag = ({ file, includeSelected, dropUri }: UseFileDragProps
         return false;
       }
 
+      const dst = file ? getFileLinkedUri(file) : dropUri;
+      if (dst && dst != NoOpDropUri && new CrUri(item.target.path).fs() == Filesystem.share) {
+        return canCopyMoveTo([item.target], dst, false);
+      }
       return true;
     },
   });

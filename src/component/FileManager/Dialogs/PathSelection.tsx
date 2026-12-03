@@ -151,6 +151,10 @@ const PathSelection = () => {
     const dst = selectedPath;
     if (dst) {
       const crUri = new CrUri(dst);
+      if (variant == PathSelectionVariantOptions.move && initialPath) {
+        const source = new CrUri(initialPath);
+        if (source.fs() == Filesystem.share && crUri.root_id() != source.root_id()) return true;
+      }
       if (variantProps.disableSharedWithMe && crUri.fs() == Filesystem.shared_with_me) {
         return true;
       }
@@ -160,7 +164,7 @@ const PathSelection = () => {
     }
 
     return !selectedPath;
-  }, [selectedPath, variantProps]);
+  }, [selectedPath, variantProps, variant, initialPath]);
 
   return (
     <DraggableDialog

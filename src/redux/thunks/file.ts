@@ -936,7 +936,8 @@ export function dialogBasedMoveCopy(index: number, files: FileResponse[], isCopy
   return async (dispatch, _getState) => {
     dispatch(closeContextMenu({ index, value: undefined }));
     const dst = await dispatch(
-      selectPath(isCopy ? PathSelectionVariantOptions.copy : PathSelectionVariantOptions.move),
+      selectPath(isCopy ? PathSelectionVariantOptions.copy : PathSelectionVariantOptions.move,
+        !isCopy && new CrUri(files[0].path).fs() == Filesystem.share ? new CrUri(files[0].path).parent().toString() : undefined),
     );
     dispatch(moveFiles(index, files, dst, !!isCopy));
   };

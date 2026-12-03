@@ -35,6 +35,7 @@ import Enter from "../../Icons/Enter.tsx";
 import FileAdd from "../../Icons/FileAdd.tsx";
 import FolderAdd from "../../Icons/FolderAdd.tsx";
 import FolderArrowUp from "../../Icons/FolderArrowUp.tsx";
+import FolderArrowRightOutlined from "../../Icons/FolderArrowRightOutlined.tsx";
 import FolderLink from "../../Icons/FolderLink.tsx";
 import FolderOutlined from "../../Icons/FolderOutlined.tsx";
 import HistoryOutlined from "../../Icons/HistoryOutlined.tsx";
@@ -124,6 +125,7 @@ const ContextMenu = ({ fmIndex = 0 }: ContextMenuProps) => {
     displayOpt.showCreateFile ||
     displayOpt.showShare ||
     displayOpt.showRename ||
+    displayOpt.showMove ||
     displayOpt.showCopy ||
     displayOpt.showDirectLink;
   let part3 =
@@ -261,6 +263,14 @@ const ContextMenu = ({ fmIndex = 0 }: ContextMenuProps) => {
             <RenameOutlined fontSize="small" />
           </ListItemIcon>
           <ListItemText>{t("application:fileManager.rename")}</ListItemText>
+        </SquareMenuItem>
+      )}
+      {displayOpt.showMove && (
+        <SquareMenuItem onClick={() => dispatch(dialogBasedMoveCopy(fmIndex, targets, false))}>
+          <ListItemIcon>
+            <FolderArrowRightOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>{t("application:fileManager.move")}</ListItemText>
         </SquareMenuItem>
       )}
       {displayOpt.showCopy && (

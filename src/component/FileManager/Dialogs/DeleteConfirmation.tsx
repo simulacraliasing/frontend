@@ -3,7 +3,8 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { useCallback, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Metadata } from "../../../api/explorer.ts";
+import { Metadata, NavigatorCapability } from "../../../api/explorer.ts";
+import Boolset from "../../../util/boolset.ts";
 import { GroupPermission } from "../../../api/user.ts";
 import { setFileDeleteModal } from "../../../redux/fileManagerSlice.ts";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks.ts";
@@ -25,13 +26,15 @@ const DeleteConfirmation = () => {
   const dispatch = useAppDispatch();
 
   const [unlink, setUnlink] = useState(false);
-  const [skipSoftDelete, setSkipSoftDelete] = useState(false);
+  const [skipRequested, setSkipSoftDelete] = useState(false);
 
   const open = useAppSelector((state) => state.fileManager[0].deleteFileModalOpen);
   const targets = useAppSelector((state) => state.fileManager[0].deleteFileModalSelected);
   const promiseId = useAppSelector((state) => state.fileManager[0].deleteFileModalPromiseId);
   const loading = useAppSelector((state) => state.fileManager[0].deleteFileModalLoading);
 
+  const trashOnly = targets?.some((target) => new Boolset(target.capability).enabled(NavigatorCapability.move_within_share));
+  const skipSoftDelete = !trashOnly && skipRequested;
   const hasTrashFiles = useMemo(() => {
     if (targets) {
       return targets.some((target) => target.metadata && target.metadata[Metadata.restore_uri]);
@@ -67,7 +70,7 @@ const DeleteConfirmation = () => {
   }, [promiseId, unlink, skipSoftDelete, singleFilePermanently, multipleFilesPermanently]);
 
   const permission = SessionManager.currentUserGroupPermission();
-  const showSkipSoftDeleteOption = !hasTrashFiles;
+  const showSkipSoftDeleteOption = !hasTrashFiles && !trashOnly;
   const showUnlinkOption = (skipSoftDelete || hasTrashFiles) && permission.enabled(GroupPermission.advance_delete);
   const showAdvanceOptions = showUnlinkOption || showSkipSoftDeleteOption;
 
@@ -109,7 +112,7 @@ const DeleteConfirmation = () => {
                   num: targets.length,
                 },
               )}
-            <Collapse in={singleFileToTrash || multipleFilesToTrash}>
+            <Collapse in={!trashOnly && (singleFileToTrash || multipleFilesToTrash)}>
               <Alert sx={{ mt: 1 }} severity="info">
                 <Trans
                   i18nKey="application:modals.trashRetention"
